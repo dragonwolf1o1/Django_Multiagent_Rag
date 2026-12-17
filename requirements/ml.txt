@@ -1,0 +1,5 @@
+# Local model stack. Install torch FIRST from the right index (see README / scripts/setup_linux.sh):
+#   CPU only : pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   NVIDIA   : pip install torch            (the default Linux wheel bundles CUDA)
+sentence-transformers>=3.0
+huggingface-hub>=0.24

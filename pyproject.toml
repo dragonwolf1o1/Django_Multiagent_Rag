@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "private-mmrag"
+version = "0.1.0"
+description = "Privacy-first multimodal RAG: Django + FastAPI + Qdrant + local open-source models"
+requires-python = ">=3.10"
+dependencies = [
+  # core
+  "pydantic>=2.7",
+  "pydantic-settings>=2.3",
+  "httpx>=0.27",
+  "qdrant-client>=1.12",
+  "pillow>=10.3",
+  "pymupdf>=1.24",
+  "python-docx>=1.1",
+  "regex>=2024.5",
+  "numpy>=1.26",
+  "python-dotenv>=1.0",
+  # api layer
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "python-multipart>=0.0.9",
+  "pyjwt>=2.8",
+  "redis>=5.0",
+  # django layer
+  "django>=5.2",
+  "djangorestframework>=3.15",
+  "djangorestframework-simplejwt>=5.3",
+  "celery>=5.4",
+  "gunicorn>=22.0",
+  "psycopg[binary]>=3.1",
+  "pytest>=8",
+  "pytest-django>=4.8",
+  "ruff>=0.5",
+  "sentence-transformers>=3.0",
+  "huggingface-hub>=0.24",
+]
+
+[project.optional-dependencies]
+# Local ML stack. Install torch from the CPU (or CUDA) index first, see README.
+ml = [
+  "sentence-transformers>=3.0",
+  "huggingface-hub>=0.24",
+]
+dev = [
+  "pytest>=8",
+  "pytest-django>=4.8",
+  "ruff>=0.5",
+]
+
+[tool.setuptools.packages.find]
+include = ["rag_core*", "api*", "webapp*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+DJANGO_SETTINGS_MODULE = "webapp.settings_test"
+filterwarnings = [
+  "ignore::DeprecationWarning:starlette.*",
+  "ignore:Using `httpx` with `starlette.testclient`:Warning",
+  "ignore::jwt.warnings.InsecureKeyLengthWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+# E501: long lines are a formatting matter; S101: asserts are fine in tests; S311: no crypto use of random.
+ignore = ["E501", "S101", "S311"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency-injection idiom puts these calls in default arguments.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.File", "fastapi.Path", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"webapp/*/migrations/*" = ["E501"]
+
+[tool.uv.workspace]
+members = [
+    "rag",
+]

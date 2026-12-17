@@ -1,0 +1,39 @@
+[Unit]
+Description=mmrag Django (auth, uploads, document management)
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User=mmrag
+Group=mmrag
+WorkingDirectory=/opt/private-mmrag
+EnvironmentFile=/opt/private-mmrag/.env
+ExecStart=/opt/private-mmrag/.venv/bin/gunicorn webapp.wsgi:application \
+    --bind 127.0.0.1:8000 --workers 3 --timeout 60 --graceful-timeout 30 \
+    --max-requests 2000 --max-requests-jitter 200 \
+    --limit-request-line 4094 --limit-request-fields 50 --access-logfile -
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/private-mmrag/var
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+UMask=0077
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

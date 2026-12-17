@@ -1,0 +1,26 @@
+# Runtime dependencies (mirrors pyproject.toml). Install the local ML stack separately: ml.txt
+pydantic>=2.7
+pydantic-settings>=2.3
+httpx>=0.27
+qdrant-client>=1.12
+pillow>=10.3
+pymupdf>=1.24
+python-docx>=1.1
+regex>=2024.5
+numpy>=1.26
+python-dotenv>=1.0
+
+# API layer (FastAPI)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pyjwt>=2.8
+redis>=5.0
+
+# Django layer
+django>=5.2
+djangorestframework>=3.15
+djangorestframework-simplejwt>=5.3
+celery>=5.4
+gunicorn>=22.0
+psycopg[binary]>=3.1

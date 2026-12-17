@@ -1,0 +1,54 @@
+# FastAPI read path.  Install:  sudo cp deploy/systemd/*.service /etc/systemd/system/
+# Assumes the project lives in /opt/private-mmrag and runs as the unprivileged user `mmrag`
+#   sudo useradd --system --home /opt/private-mmrag --shell /usr/sbin/nologin mmrag
+[Unit]
+Description=mmrag FastAPI (queries, search, image serving)
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User=mmrag
+Group=mmrag
+WorkingDirectory=/opt/private-mmrag
+EnvironmentFile=/opt/private-mmrag/.env
+Environment=HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME=/opt/private-mmrag/var/models
+# One worker = one copy of the models in RAM/VRAM. Scale with more workers only if memory allows
+# (or run a second instance on another port and load-balance in nginx).
+ExecStart=/opt/private-mmrag/.venv/bin/uvicorn api.main:app \
+    --host 127.0.0.1 --port 8001 --workers 1 \
+    --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-server-header --timeout-keep-alive 30
+Restart=on-failure
+RestartSec=5
+# Loading the embedding + reranker models can take a while on first start.
+TimeoutStartSec=300
+
+# --- sandboxing ---------------------------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/private-mmrag/var
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+UMask=0077
+
+# --- OS-enforced "no data leaves this machine" ----------------------------------------------
+# The process can only talk to loopback (Qdrant, Redis, Ollama, nginx). Even a compromised
+# dependency or a model with a phone-home bug cannot reach the internet. Remove these two lines
+# only if you deliberately need outbound access (e.g. a remote Qdrant on another host).
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

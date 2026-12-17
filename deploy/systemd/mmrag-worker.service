@@ -1,0 +1,43 @@
+[Unit]
+Description=mmrag Celery worker (parsing, captioning, embedding, indexing)
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=simple
+User=mmrag
+Group=mmrag
+WorkingDirectory=/opt/private-mmrag
+EnvironmentFile=/opt/private-mmrag/.env
+Environment=HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_HOME=/opt/private-mmrag/var/models
+# Concurrency 1: every worker process holds its own copy of the models. Recycle periodically to
+# bound memory growth from native libraries (PyMuPDF / torch).
+ExecStart=/opt/private-mmrag/.venv/bin/celery -A webapp worker \
+    --loglevel=INFO --concurrency=1 --max-tasks-per-child=200
+Restart=on-failure
+RestartSec=5
+# Let an in-flight ingestion finish (or be re-queued: acks_late) on restart.
+TimeoutStopSec=300
+KillMode=mixed
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/private-mmrag/var
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictNamespaces=true
+LockPersonality=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+UMask=0077
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

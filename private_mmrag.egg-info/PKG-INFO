@@ -1,0 +1,38 @@
+Metadata-Version: 2.4
+Name: private-mmrag
+Version: 0.1.0
+Summary: Privacy-first multimodal RAG: Django + FastAPI + Qdrant + local open-source models
+Requires-Python: >=3.10
+Requires-Dist: pydantic>=2.7
+Requires-Dist: pydantic-settings>=2.3
+Requires-Dist: httpx>=0.27
+Requires-Dist: qdrant-client>=1.12
+Requires-Dist: pillow>=10.3
+Requires-Dist: pymupdf>=1.24
+Requires-Dist: python-docx>=1.1
+Requires-Dist: regex>=2024.5
+Requires-Dist: numpy>=1.26
+Requires-Dist: python-dotenv>=1.0
+Requires-Dist: fastapi>=0.115
+Requires-Dist: uvicorn[standard]>=0.30
+Requires-Dist: python-multipart>=0.0.9
+Requires-Dist: pyjwt>=2.8
+Requires-Dist: redis>=5.0
+Requires-Dist: django>=5.2
+Requires-Dist: djangorestframework>=3.15
+Requires-Dist: djangorestframework-simplejwt>=5.3
+Requires-Dist: celery>=5.4
+Requires-Dist: gunicorn>=22.0
+Requires-Dist: psycopg[binary]>=3.1
+Requires-Dist: pytest>=8
+Requires-Dist: pytest-django>=4.8
+Requires-Dist: ruff>=0.5
+Requires-Dist: sentence-transformers>=3.0
+Requires-Dist: huggingface-hub>=0.24
+Provides-Extra: ml
+Requires-Dist: sentence-transformers>=3.0; extra == "ml"
+Requires-Dist: huggingface-hub>=0.24; extra == "ml"
+Provides-Extra: dev
+Requires-Dist: pytest>=8; extra == "dev"
+Requires-Dist: pytest-django>=4.8; extra == "dev"
+Requires-Dist: ruff>=0.5; extra == "dev"
